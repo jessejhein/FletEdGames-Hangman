@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from .state import GameState
-from .words import get_random_word
+from .words import get_random_entry
 
 LOGGER = logging.getLogger(Path(__file__).stem)
 
@@ -27,8 +27,9 @@ class Game:
         on_win: Optional[Callable[[], None]] = None,
         on_lose: Optional[Callable[[], None]] = None,
         on_give_up: Optional[Callable[[], None]] = None,
-        difficulty: str = None,
+        difficulty: str = "normal",
         category: str = None,
+        show_hint: bool = True,
     ):
         """
         Initialize a new game.
@@ -40,6 +41,7 @@ class Game:
             on_give_up: Callback when player gives up.
             difficulty: Optional difficulty filter for words.
             category: Optional category filter for words.
+            show_hint: Whether the selected word should include a hint.
         """
         self.logger = LOGGER.getChild("Game")
         self.on_state_change = on_state_change
@@ -48,15 +50,28 @@ class Game:
         self.on_give_up = on_give_up
         self.difficulty = difficulty
         self.category = category
+        self.show_hint = show_hint
 
         self._state: Optional[GameState] = None
         self._new_game()
 
     def _new_game(self) -> None:
         """Start a new game with a random word."""
-        word = get_random_word(difficulty=self.difficulty, category=self.category)
-        self._state = GameState(secret_word=word)
-        self.logger.info("New game started with word length %d", len(word))
+        entry = get_random_entry(difficulty=self.difficulty, category=self.category)
+        hint_text = ""
+        if self.show_hint:
+            hint_text = entry.random_hint()
+
+        self._state = GameState(
+            secret_word=entry.word,
+            category=entry.category.title(),
+            hint_text=hint_text,
+        )
+        self.logger.info(
+            "New game started with word length %d and difficulty %s",
+            len(entry.word),
+            self.difficulty,
+        )
 
     @property
     def state(self) -> GameState:
@@ -98,8 +113,27 @@ class Game:
 
         return was_correct
 
-    def new_game(self) -> None:
-        """Start a fresh game."""
+    def new_game(
+        self,
+        difficulty: str = None,
+        show_hint: bool = None,
+        category: str = None,
+    ) -> None:
+        """
+        Start a fresh game with optional updated settings.
+
+        Args:
+            difficulty: Optional difficulty override.
+            show_hint: Optional hint preference override.
+            category: Optional category override.
+        """
+        if difficulty is not None:
+            self.difficulty = difficulty
+        if show_hint is not None:
+            self.show_hint = show_hint
+        if category is not None:
+            self.category = category
+
         self._new_game()
         if self.on_state_change:
             self.on_state_change(self._state)

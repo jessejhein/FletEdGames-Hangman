@@ -8,7 +8,7 @@ from pathlib import Path
 
 import flet as ft
 
-from .theme import BUTTON_SIZE, WORD_STYLE, EINK_BUTTON_STYLE
+from .theme import BUTTON_SIZE, CATEGORY_STYLE, HINT_STYLE, WORD_STYLE, EINK_BUTTON_STYLE
 
 LOGGER = Path(__file__).stem
 
@@ -113,6 +113,44 @@ def create_message_display(text: str = "") -> ft.Text:
         size=28,
         weight=ft.FontWeight.BOLD,
         color=ft.Colors.BLACK,
+        text_align=ft.TextAlign.CENTER,
+    )
+
+
+def create_category_display(text: str = "") -> ft.Text:
+    """
+    Create a category display beneath the gallows.
+
+    Args:
+        text: Initial category label.
+
+    Returns:
+        A Text control for the current category.
+    """
+    return ft.Text(
+        value=text,
+        size=CATEGORY_STYLE["size"],
+        weight=CATEGORY_STYLE["weight"],
+        color=CATEGORY_STYLE["color"],
+        text_align=ft.TextAlign.CENTER,
+    )
+
+
+def create_hint_display(text: str = "") -> ft.Text:
+    """
+    Create an italicized hint display.
+
+    Args:
+        text: Initial hint text.
+
+    Returns:
+        A Text control for the current hint.
+    """
+    return ft.Text(
+        value=text,
+        size=HINT_STYLE["size"],
+        color=HINT_STYLE["color"],
+        italic=True,
         text_align=ft.TextAlign.CENTER,
     )
 

@@ -7,13 +7,17 @@ Provides e-ink optimized visual components.
 from .theme import (
     COLORS,
     FONT_SIZES,
+    CATEGORY_STYLE,
+    HINT_STYLE,
     WORD_STYLE,
     BUTTON_SIZE,
     EINK_BUTTON_STYLE,
     EINK_THEME,
 )
 from .components import (
+    create_category_display,
     create_give_up_button,
+    create_hint_display,
     create_letter_keyboard,
     create_word_display,
     create_gallows_image,
@@ -24,11 +28,15 @@ from .components import (
 __all__ = [
     "COLORS",
     "FONT_SIZES",
+    "CATEGORY_STYLE",
+    "HINT_STYLE",
     "WORD_STYLE",
     "BUTTON_SIZE",
     "EINK_BUTTON_STYLE",
     "EINK_THEME",
+    "create_category_display",
     "create_give_up_button",
+    "create_hint_display",
     "create_letter_keyboard",
     "create_word_display",
     "create_gallows_image",

@@ -18,6 +18,8 @@ COLORS = {
 FONT_SIZES = {
     "title": 44,
     "word": 48,
+    "category": 40,
+    "hint": 32,
     "message": 28,
     "button": 20,
 }
@@ -25,6 +27,17 @@ FONT_SIZES = {
 WORD_STYLE = {
     "size": FONT_SIZES["word"],
     "weight": ft.FontWeight.BOLD,
+    "color": COLORS["text"],
+}
+
+CATEGORY_STYLE = {
+    "size": FONT_SIZES["category"],
+    "weight": ft.FontWeight.W_500,
+    "color": COLORS["text"],
+}
+
+HINT_STYLE = {
+    "size": FONT_SIZES["hint"],
     "color": COLORS["text"],
 }
 

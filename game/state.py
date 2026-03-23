@@ -18,6 +18,8 @@ class GameState:
     """
 
     secret_word: str
+    category: str = ""
+    hint_text: str = ""
     guessed_letters: Set[str] = field(default_factory=set)
     wrong_guesses: int = 0
     max_wrong: int = 7
@@ -95,6 +97,8 @@ class GameState:
             new_word: The new secret word for the game.
         """
         self.secret_word = new_word.upper()
+        self.category = ""
+        self.hint_text = ""
         self.guessed_letters.clear()
         self.wrong_guesses = 0
         self.gave_up = False

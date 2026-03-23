@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import List
 
 WORDS_FILE = Path(__file__).resolve().parent.parent / "data" / "words.toml"
-DIFFICULTIES = ["easy", "medium", "hard"]
+DIFFICULTIES = ["easy", "normal", "hard"]
 
 
 @dataclass(frozen=True)
@@ -37,8 +37,8 @@ def _get_difficulty_for_length(word_length: int) -> str:
     """Map word length to the legacy difficulty buckets."""
     if word_length <= 4:
         return "easy"
-    if word_length <= 7:
-        return "medium"
+    if word_length <= 6:
+        return "normal"
     return "hard"
 
 
@@ -91,7 +91,7 @@ def get_word_entries(
     Get filtered word entries.
 
     Args:
-        difficulty: Optional legacy difficulty filter ('easy', 'medium', 'hard').
+        difficulty: Optional legacy difficulty filter ('easy', 'normal', 'hard').
         category: Optional category filter.
         word_length: Optional exact word length filter.
 
