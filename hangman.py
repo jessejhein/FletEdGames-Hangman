@@ -153,10 +153,13 @@ class HangmanApp:
                             self.txt_word,
                             margin=ft.Margin.symmetric(vertical=24),
                         ),
-                        self.txt_message,
                         ft.Container(
                             self.keyboard,
-                            margin=ft.Margin.only(top=32),
+                            margin=ft.Margin.only(top=8),
+                        ),
+                        ft.Container(
+                            self.txt_message,
+                            margin=ft.Margin.only(top=20),
                         ),
                         ft.Container(
                             ft.Column(
