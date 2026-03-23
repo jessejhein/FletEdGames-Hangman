@@ -74,6 +74,7 @@ class HangmanApp:
         self.game: Optional[Game] = None
         self._pending_difficulty = "normal"
         self._pending_show_hint = True
+        self.grey_out_tried_letters = True
 
         self._setup_page()
         self._create_controls()
@@ -113,6 +114,10 @@ class HangmanApp:
             ),
         )
         self.chk_show_hint = ft.Checkbox(label="Show hint", value=self._pending_show_hint)
+        self.chk_grey_out_tried_letters = ft.Checkbox(
+            label="Grey out letters tried",
+            value=self.grey_out_tried_letters,
+        )
         self._set_keyboard_enabled(is_enabled=False)
 
     def _create_game(self, difficulty: str, show_hint: bool) -> None:
@@ -191,9 +196,6 @@ class HangmanApp:
         self.logger.debug("Player guessed: %s", letter)
 
         self.game.guess(letter)
-
-        event.control.disabled = True
-        event.control.update()
 
     def _handle_win(self) -> None:
         """Handle game win condition."""
@@ -302,12 +304,17 @@ class HangmanApp:
         self.txt_hint.update()
         self.txt_word.update()
         self.img_gallows.update()
+        self._rebuild_keyboard()
 
     def _rebuild_keyboard(self) -> None:
-        """Rebuild the keyboard with all buttons enabled."""
+        """Rebuild the keyboard with current guessed-letter state."""
+        disabled_letters = set()
+        if self.game is not None and self.grey_out_tried_letters:
+            disabled_letters = set(self.game.state.guessed_letters)
+
         new_keyboard = create_letter_keyboard(
             on_letter_click=self._handle_guess,
-            disabled_letters=set(),
+            disabled_letters=disabled_letters,
         )
 
         keyboard_container = self.keyboard.parent
@@ -333,6 +340,7 @@ class HangmanApp:
         """Open the new game setup dialog."""
         self.rg_difficulty.value = self._pending_difficulty
         self.chk_show_hint.value = self._pending_show_hint
+        self.chk_grey_out_tried_letters.value = self.grey_out_tried_letters
 
         dialog = ft.AlertDialog(
             modal=True,
@@ -342,6 +350,7 @@ class HangmanApp:
                     ft.Text("Difficulty"),
                     self.rg_difficulty,
                     self.chk_show_hint,
+                    self.chk_grey_out_tried_letters,
                 ],
                 spacing=12,
                 tight=True,
@@ -375,8 +384,10 @@ class HangmanApp:
             selected_difficulty = "normal"
 
         show_hint = bool(self.chk_show_hint.value)
+        grey_out_tried_letters = bool(self.chk_grey_out_tried_letters.value)
         self._pending_difficulty = selected_difficulty
         self._pending_show_hint = show_hint
+        self.grey_out_tried_letters = grey_out_tried_letters
 
         self._close_dialog(event)
         self._start_selected_game(

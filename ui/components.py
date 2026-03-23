@@ -40,13 +40,16 @@ def create_letter_keyboard(
             disabled=disabled,
             width=BUTTON_SIZE,
             height=BUTTON_SIZE,
-            bgcolor=EINK_BUTTON_STYLE["bgcolor"],
-            color=EINK_BUTTON_STYLE["color"],
+            bgcolor=ft.Colors.GREY_300 if disabled else EINK_BUTTON_STYLE["bgcolor"],
+            color=ft.Colors.GREY_700 if disabled else EINK_BUTTON_STYLE["color"],
             style=ft.ButtonStyle(
                 alignment=ft.Alignment(0, 0),
                 padding=0,
                 shape=ft.RoundedRectangleBorder(radius=8),
-                side=ft.BorderSide(color=ft.Colors.BLACK, width=3),
+                side=ft.BorderSide(
+                    color=ft.Colors.GREY_500 if disabled else ft.Colors.BLACK,
+                    width=3,
+                ),
             ),
             on_click=lambda e, c=char: on_letter_click(c, e),
         )
