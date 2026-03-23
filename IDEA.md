@@ -1,6 +1,6 @@
 # HangmanGameApp
 
-An e-ink friendly PWA for a classic word-based Hangman game designed for kids.
+A Python/Flet-based e-ink friendly PWA for a classic word-based Hangman game designed for kids.
 
 ---
 
@@ -17,12 +17,61 @@ Existing digital Hangman games are:
 
 ## Solution
 
-A clean, simple, e-ink optimized Progressive Web App that:
+A clean, simple, e-ink optimized Progressive Web App built with Python and Flet that:
 - Works entirely offline after first load
 - Uses age-appropriate word lists curated for kids
 - Renders beautifully on e-ink displays (high contrast, minimal animation)
 - No ads, no tracking, no data collection
 - Classic Hangman gameplay without gimmicks
+
+---
+
+## Technical Stack
+
+- **Framework:** Flet (Python UI framework, builds to web/PWA)
+- **Python:** 3.11+
+- **Package Manager:** uv
+- **PWA:** Built via `flet build web`
+- **Assets:** PNG images for gallows stages
+
+---
+
+## Project Structure
+
+```
+kids-hangman-eink-flet/
+├── .venv/
+├── pyproject.toml
+├── main.py               # Entry point – minimal
+├── game/
+│   ├── __init__.py
+│   ├── core.py           # Pure game logic (no UI)
+│   ├── words.py          # Word list + difficulty
+│   └── state.py          # GameState dataclass
+├── ui/
+│   ├── __init__.py
+│   ├── components.py     # Reusable controls (keyboard, word display, gallows)
+│   └── theme.py          # E-ink friendly styles & constants
+├── assets/
+│   └── gallows/          # 0–7 .png files – black lines on white, thick strokes
+│       ├── stage_0.png
+│       ├── stage_1.png
+│       └── ...
+└── README.md
+```
+
+---
+
+## E-ink Design Principles
+
+1. **Colors:** Only black (#000000), white (#FFFFFF), or grey
+2. **Line thickness:** Minimum 4–6 px
+3. **Font sizes:** Min 18–24 pt for body, 32–48 pt for word display
+4. **No anti-aliasing** on edges where possible (sharp pixels better)
+5. **Bold/black fonts** preferred
+6. **No colors, shadows, transparency, or gradients** (gradients in drawings OK)
+7. **Vector-like drawing** preferred over detailed bitmaps
+8. **Simple, centered layout** – many e-ink devices are 4–10" with slow refresh
 
 ---
 
@@ -32,7 +81,7 @@ A clean, simple, e-ink optimized Progressive Web App that:
    - High contrast black/white design
    - No animations or transitions
    - Large, readable typography
-   - Minimal screen refreshes (important for e-ink)
+   - Minimal screen refreshes
 
 2. **Age-Appropriate Word Lists**
    - Multiple difficulty levels (easy, medium, hard)
@@ -41,87 +90,53 @@ A clean, simple, e-ink optimized Progressive Web App that:
    - No complex or obscure words
 
 3. **Classic Gameplay**
-   - Traditional Hangman rules
-   - Visual gallows with 6 wrong guesses
-   - Letter bank showing used letters
+   - Traditional Hangman rules (7 wrong guesses max)
+   - Visual gallows with progressive stages
+   - Letter keyboard showing used letters
    - Win/lose tracking per session
 
 4. **PWA Features**
    - Works offline
    - Installable to home screen
-   - Local storage for game state
    - No backend required
 
 5. **Accessibility**
-   - Keyboard support (letter keys)
    - Touch-friendly for tablets/e-readers
-   - Screen reader compatible
-   - Large tap targets
-
----
-
-## Technical Stack
-
-- **Frontend:** Vanilla HTML5, CSS3, JavaScript (ES6+)
-- **Styling:** CSS custom properties for theming
-- **Storage:** LocalStorage for preferences and stats
-- **PWA:** Service Worker, Web App Manifest
-- **Icons:** SVG (scalable, e-ink friendly)
-
----
-
-## E-ink Design Principles
-
-1. **No animation** - E-ink has slow refresh rates
-2. **High contrast** - Black text on white background only
-3. **Minimal redraws** - Update only changed elements
-4. **Large fonts** - Readable on lower DPI e-ink screens
-5. **Simple shapes** - Avoid gradients, shadows, complex graphics
-6. **Fast feedback** - Immediate response to input
-
----
-
-## Project Structure
-
-```
-HangmanGameApp/
-├── index.html          # Main game page
-├── manifest.json       # PWA manifest
-├── sw.js               # Service worker
-├── css/
-│   └── styles.css      # E-ink optimized styles
-├── js/
-│   ├── game.js         # Core game logic
-│   ├── words.js        # Word lists by category/difficulty
-│   └── ui.js           # UI rendering and interaction
-├── assets/
-│   └── icons/          # PWA icons (png/svg)
-└── IDEA.md
-```
+   - Large tap targets (64x64px buttons)
 
 ---
 
 ## Development Principles
 
-From `./openclaw-tools/language-specs/python-script.md`, adapted:
-
-- **Code Clarity:** Write clean, self-documenting JavaScript
-- **Modularity:** Separate game logic, UI, and data concerns
-- **Documentation:** Every function >25 lines needs a docstring comment
-- **Named Parameters:** Use object destructuring for functions with 2+ parameters
-- **Error Handling:** Explicit error paths, no silent failures
-- **Type Safety:** Use JSDoc comments for function signatures
-- **DRY Principle:** No repeated code; extract shared utilities
+- **Code Style:** PEP 8 compliant, use `black` formatter
+- **Docstrings:** Google-style or NumPy-style
+- **Type Hints:** Add type hints everywhere reasonable
+- **Modularity:** Separate game logic from presentation
+- **Function Size:** Keep functions small and focused (<50 lines)
 - **Single Responsibility:** One purpose per function
-- **Naming:** Descriptive variable and function names
-- **Constants:** Use const for values that don't change
-- **Logging:** Console logging for development, stripped for production
+- **Constants:** Use `const` for values that don't change
+- **Naming:** `snake_case` for variables/functions, `PascalCase` for classes
 
-**Exceptions for web project (not Python scripts):**
-- No shebang required
-- No argparse/command-line concerns
-- No flake8/autopep8 linting (use ESLint instead)
-- No sys.exit return codes (browser environment)
+---
+
+## Build Command (PWA)
+
+```bash
+uv run flet build web \
+  --project-name "E-Ink Hangman" \
+  --splash-color "#FFFFFF" \
+  --pwa-theme-color "#000000" \
+  --pwa-background-color "#FFFFFF"
+```
+
+---
+
+## Assets Requirements
+
+Prepare 8 PNG files (stage_0.png → stage_7.png) in `assets/gallows/`:
+- Pure black thick lines (≥4–6 px) on transparent or white background
+- Simple classic gallows + head, body, arms, legs
+- Use tools like Inkscape / GIMP with 1-bit / threshold filter for crisp edges
 
 ---
 
@@ -139,4 +154,5 @@ From `./openclaw-tools/language-specs/python-script.md`, adapted:
 
 **Project Name:** HangmanGameApp  
 **Created:** 2026-03-22  
-**Status:** Specification phase
+**Status:** Specification phase  
+**Stack:** Python 3.11+ / Flet / uv

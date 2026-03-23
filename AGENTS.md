@@ -207,91 +207,109 @@ Think of it like a human reviewing their journal and updating their mental model
 
 The goal: Be helpful without being annoying. Check in a few times a day, do useful background work, but respect quiet time.
 
-## Code Standards (Adapted from Language Specs)
+## Code Standards (Python)
 
 ### Code Style and Structure
 
-- Follow consistent naming conventions:
-  - `camelCase` for variables and functions (JavaScript convention)
-  - `PascalCase` for classes and constructors
+- Follow PEP 8 standards
+- Use consistent naming conventions:
+  - `snake_case` for variables and functions
+  - `PascalCase` for classes
   - `UPPER_SNAKE_CASE` for constants
-  - `kebab-case` for file names and CSS classes
 - Practice DRY principle and separate functionality into logical blocks
 - Prefer if/else blocks over ternary operators (except for simple assignments <80 characters)
-- Don't use global variables (except for constants in a CONFIG module)
+- Don't use global variables (except `LOGGER`)
 
 ### File Naming and Organization
 
-- Name JavaScript files after the main functionality they contain
-- Prefer one class/module per file for better maintainability
-- Small helper functions can live in the same file as related code
-- Use `index.js` to import and expose public members from a module
+- Name Python files after the main class they contain (e.g., `GameState` class → `state.py`)
+- Prefer one class per file for better maintainability
+- Small helper classes and utility functions can live in the same file as the main class
+- Use `__init__.py` to import and expose public classes/functions from the module
 
 ### Documentation
 
-- Include a module docstring comment explaining purpose and usage
+- Include a module docstring explaining purpose and usage
   - Write in a professional, concise style
   - Do not include author names or dates (for git tracking)
-- Functions >25 lines or with 2+ arguments require detailed JSDoc comments explaining:
+- Functions >25 lines or with 2+ arguments require detailed docstrings explaining:
   - Purpose
-  - Arguments (with types)
+  - Arguments (with types) using Google-style format
   - Return values
-  - Exceptions thrown (if any)
-- Short functions need a one-line comment
+  - Exceptions raised (if any)
+- Short functions need a one-line docstring
 - Add inline comments to help new developers follow logic and flow
 
-### Example JSDoc Pattern:
+### Example Docstring Pattern:
 
-```javascript
-/**
- * Brief description of what this function does.
- *
- * @param {string} param1 - Description of parameter 1
- * @param {number} param2 - Description of parameter 2
- * @returns {string} Description of return value
- * @throws {ValueError} If param2 is negative
- */
-function yourFunction(param1, param2) {
-  // Implementation
-}
+```python
+def your_function(param1: str, param2: int) -> str:
+    """
+    Brief description of what this function does.
+
+    Args:
+        param1: Description of parameter 1
+        param2: Description of parameter 2
+
+    Returns:
+        Description of return value
+
+    Raises:
+        ValueError: If param2 is negative
+    """
+    pass
+```
+
+### Logging
+
+- Use the `logging` package for debug information
+- Global logger: `LOGGER = logging.getLogger(Path(__file__).stem)`
+- Function loggers: `logger = LOGGER.getChild("function_name")` at the start of each function
+- **CRITICAL**: Always use lazy evaluation with % formatting for log messages. NEVER use f-strings.
+
+```python
+# BAD - Eager evaluation
+logger.debug(f"Processing {item_count} items")
+
+# GOOD - Lazy evaluation
+logger.debug("Processing %d items", item_count)
 ```
 
 ### Error Handling
 
-- All errors should throw appropriate exceptions or return error objects
-- Don't swallow exceptions without logging them
-- Don't use bare `catch {}` clauses - always specify exception types
-- Handle the happy path and error paths explicitly
+- All errors should raise appropriate exceptions (FileNotFoundError, ValueError, etc.)
+- Return codes (sys.exit):
+  - 0 for success
+  - Positive integers (1, 2, 3...) for known/expected exceptions
+  - Negative integers for unknown/unexpected errors
+- Don't catch exceptions without logging them
+- Don't use bare `except:` clauses - always specify exception types
 
 ### Function Design
 
-- Use named parameters (object destructuring) to improve code clarity:
+- Use named parameters to improve code clarity:
   - Internal project functions: Use named parameters when calling with 2+ parameters
-  - External functions: Use named parameters when calling with 4+ parameters
+  - Standard library/external functions: Use named parameters when calling with 4+ parameters
   - Exception: Single parameters or when context makes purpose obvious
-  - Example: `displayData({ output: stream, debug: true })` instead of `displayData(stream, true)`
+  - Example: `display_data(output=stream, debug=True)` instead of `display_data(stream, True)`
 
 - Functions should generally be <50 lines; if longer, consider breaking them up
 - Every function should have one clear purpose
-- Use type hints (JSDoc) where they improve clarity
+- Use type hints where they improve clarity
 
 ### Return Values and Data Structures
 
-- When returning more than 3 items from a function, use an object instead of arrays
-  - Improves clarity with named fields
-  - Enhances maintainability and self-documenting code
-  - Makes destructuring explicit and less error-prone
+- When returning more than 3 items from a function, use a dataclass instead of tuples
 
-Example: Instead of `return [a, b, c, d, e, f]`, return an object:
-```javascript
-return {
-  fieldA: a,
-  fieldB: b,
-  fieldC: c,
-  fieldD: d,
-  fieldE: e,
-  fieldF: f
-};
+```python
+@dataclass
+class FunctionResult:
+    field_a: int
+    field_b: str
+    field_c: float
+
+def some_function() -> FunctionResult:
+    return FunctionResult(...)
 ```
 
 ### Line Length
@@ -300,27 +318,27 @@ return {
 - Prefer readability over strict short lines for complex logic
 - Break long lines at logical points (after operators, before chained methods)
 
-### Constants and Configuration
+### Linting and Formatting
 
-- Use `const` for values that don't change
-- Group configuration in a dedicated CONFIG object or module
-- Environment-specific settings should be loaded from appropriate sources
-
-### Logging and Debugging
-
-- Use `console.log/debug/info/warn/error` for development logging
-- Include contextual information in log messages
-- Remove or disable debug logging for production builds
-- Major operations should log at appropriate levels
+- Use `flake8` for linting: `flake8 --max-line-length=120 your_script.py`
+- Use `autopep8` for formatting: `autopep8 --in-place --max-line-length=120 your_script.py`
+- Run linting before commit - code must pass clean
 
 ### Key Points to Remember
 
 - Functions should generally be <50 lines
-- Every function should have its own purpose and clear name
-- Log major operations (entering functions, API calls, file I/O)
+- Every function should have its own child logger
+- Log major operations at INFO level, details at DEBUG level
 - Always handle the happy path and error paths explicitly
-- Use type documentation where it improves clarity
+- Use type hints where they improve clarity
 - Write code that future-you (or another developer) can understand
+
+## Git Workflow
+
+- **Commit work units**: Any significant set of related changes gets its own commit
+- Development pattern: develop → commit → test → commit → fix → commit
+- Each fix is a separate commit (unless multiple issues share the same root cause)
+- Small, focused commits > large monolithic commits
 
 ## Make It Yours
 
