@@ -70,8 +70,8 @@ class HangmanApp:
 
         self._setup_page()
         self._create_controls()
-        self._create_game()
         self._build_layout()
+        self._create_game()
 
     def _setup_page(self) -> None:
         """Configure page settings for e-ink display."""
