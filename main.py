@@ -221,4 +221,4 @@ def main(page: ft.Page) -> None:
 
 
 if __name__ == "__main__":
-    ft.run(target=main, assets_dir="assets")
+    ft.run(main, assets_dir="assets")
