@@ -43,6 +43,8 @@ def create_letter_keyboard(
             bgcolor=EINK_BUTTON_STYLE["bgcolor"],
             color=EINK_BUTTON_STYLE["color"],
             style=ft.ButtonStyle(
+                alignment=ft.Alignment(0, 0),
+                padding=0,
                 shape=ft.RoundedRectangleBorder(radius=8),
                 side=ft.BorderSide(color=ft.Colors.BLACK, width=3),
             ),

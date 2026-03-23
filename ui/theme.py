@@ -41,7 +41,7 @@ HINT_STYLE = {
     "color": COLORS["text"],
 }
 
-BUTTON_SIZE = 48
+BUTTON_SIZE = 40
 
 EINK_BUTTON_STYLE = {
     "bgcolor": COLORS["button_bg"],
