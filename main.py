@@ -116,16 +116,16 @@ class HangmanApp:
                         self.img_gallows,
                         ft.Container(
                             self.txt_word,
-                            margin=ft.margin.symmetric(vertical=24),
+                            margin=ft.Margin.symmetric(vertical=24),
                         ),
                         self.txt_message,
                         ft.Container(
                             self.btn_new_game,
-                            margin=ft.margin.only(top=16),
+                            margin=ft.Margin.only(top=16),
                         ),
                         ft.Container(
                             self.keyboard,
-                            margin=ft.margin.only(top=32),
+                            margin=ft.Margin.only(top=32),
                         ),
                     ],
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,

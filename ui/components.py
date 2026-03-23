@@ -35,7 +35,7 @@ def create_letter_keyboard(
 
     for char in letters:
         disabled = char in disabled_letters
-        btn = ft.ElevatedButton(
+        btn = ft.Button(
             char,
             disabled=disabled,
             width=BUTTON_SIZE,
@@ -117,7 +117,7 @@ def create_message_display(text: str = "") -> ft.Text:
     )
 
 
-def create_new_game_button(on_click: callable) -> ft.ElevatedButton:
+def create_new_game_button(on_click: callable) -> ft.Button:
     """
     Create a 'New Game' button.
 
@@ -125,9 +125,9 @@ def create_new_game_button(on_click: callable) -> ft.ElevatedButton:
         on_click: Callback for button click.
 
     Returns:
-        An ElevatedButton for starting a new game.
+        A Button for starting a new game.
     """
-    return ft.ElevatedButton(
+    return ft.Button(
         "New Game",
         on_click=on_click,
         width=150,
