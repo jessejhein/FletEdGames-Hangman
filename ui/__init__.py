@@ -13,6 +13,7 @@ from .theme import (
     EINK_THEME,
 )
 from .components import (
+    create_give_up_button,
     create_letter_keyboard,
     create_word_display,
     create_gallows_image,
@@ -27,6 +28,7 @@ __all__ = [
     "BUTTON_SIZE",
     "EINK_BUTTON_STYLE",
     "EINK_THEME",
+    "create_give_up_button",
     "create_letter_keyboard",
     "create_word_display",
     "create_gallows_image",

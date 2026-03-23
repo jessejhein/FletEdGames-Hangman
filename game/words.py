@@ -1,167 +1,102 @@
 """
 Word list management for Hangman.
 
-Provides age-appropriate word lists organized by category and difficulty.
+Loads words from a structured TOML file with category metadata and hints.
 """
 
 import random
+import tomllib
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 from typing import List
 
-WORDS_BY_CATEGORY = {
-    "animals": {
-        "easy": ["CAT", "DOG", "BIRD", "FISH", "BEAR", "FROG", "DUCK", "GOAT"],
-        "medium": [
-            "HORSE",
-            "TIGER",
-            "SHEEP",
-            "MOUSE",
-            "SNAKE",
-            "WHALE",
-            "EAGLE",
-            "SHARK",
-        ],
-        "hard": [
-            "ELEPHANT",
-            "GIRAFFE",
-            "PENGUIN",
-            "DOLPHIN",
-            "LEOPARD",
-            "OCTOPUS",
-            "BUFFALO",
-            "GORILLA",
-        ],
-    },
-    "nature": {
-        "easy": ["TREE", "RAIN", "SNOW", "WIND", "LAKE", "STAR", "MOON", "SUN"],
-        "medium": [
-            "RIVER",
-            "OCEAN",
-            "CLOUD",
-            "STORM",
-            "BEACH",
-            "FOREST",
-            "DESERT",
-            "ISLAND",
-        ],
-        "hard": [
-            "VOLCANO",
-            "WATERFALL",
-            "MOUNTAIN",
-            "RAINBOW",
-            "GLACIER",
-            "CANYON",
-            "TORNADO",
-            "AVALANCHE",
-        ],
-    },
-    "food": {
-        "easy": ["CAKE", "MILK", "EGG", "RICE", "SOUP", "BREAD", "FRUIT", "PIE"],
-        "medium": [
-            "PIZZA",
-            "PASTA",
-            "APPLE",
-            "BANANA",
-            "CHEESE",
-            "COOKIE",
-            "SALAD",
-            "SANDWICH",
-        ],
-        "hard": [
-            "SPAGHETTI",
-            "CHOCOLATE",
-            "STRAWBERRY",
-            "PINEAPPLE",
-            "BLUEBERRY",
-            "HAMBURGER",
-            "CROISSANT",
-            "CLEMENTINE",
-        ],
-    },
-    "vehicles": {
-        "easy": ["CAR", "BUS", "BOAT", "BIKE", "TRAIN", "PLANE", "TRUCK", "SHIP"],
-        "medium": [
-            "ROCKET",
-            "HELICOPTER",
-            "SCOOTER",
-            "BICYCLE",
-            "AMBULANCE",
-            "FERRY",
-            "TAXI",
-            "CANOE",
-        ],
-        "hard": [
-            "MOTORCYCLE",
-            "SUBMARINE",
-            "LOCOMOTIVE",
-            "FIRETRUCK",
-            "AIRPLANE",
-            "BATTLESHIP",
-            "LIMOUSINE",
-            "HELICOPTER",
-        ],
-    },
-    "space": {
-        "easy": ["STAR", "MOON", "SUN", "ORBIT", "MARS", "COMET", "RING", "SKY"],
-        "medium": [
-            "PLANET",
-            "GALAXY",
-            "ROCKET",
-            "ASTEROID",
-            "METEOR",
-            "SATURN",
-            "NEPTUNE",
-            "JUPITER",
-        ],
-        "hard": [
-            "SUPERNOVA",
-            "TELESCOPE",
-            "ASTRONAUT",
-            "SATELLITE",
-            "MERCURY",
-            "PLUTO",
-            "QUASAR",
-            "NEBULA",
-        ],
-    },
-    "body": {
-        "easy": ["ARM", "LEG", "EYE", "EAR", "NOSE", "HAND", "FOOT", "HEAD"],
-        "medium": [
-            "KNEE",
-            "ELBOW",
-            "TOOTH",
-            "TONGUE",
-            "FINGER",
-            "WRIST",
-            "ANKLE",
-            "THUMB",
-        ],
-        "hard": [
-            "SKELETON",
-            "MUSCLE",
-            "SHOULDER",
-            "FOREHEAD",
-            "EYELASH",
-            "SHEARTBEAT",
-            "SPINE",
-            "INTESTINE",
-        ],
-    },
-}
-
+WORDS_FILE = Path(__file__).resolve().parent.parent / "data" / "words.toml"
 DIFFICULTIES = ["easy", "medium", "hard"]
-CATEGORIES = list(WORDS_BY_CATEGORY.keys())
 
 
-def get_word_list(difficulty: str = None, category: str = None) -> List[str]:
+@dataclass(frozen=True)
+class WordEntry:
+    """Represents a playable word and its metadata."""
+
+    word: str
+    category: str
+    hints: tuple[str, ...]
+
+    @property
+    def length(self) -> int:
+        """Return the word length."""
+        return len(self.word)
+
+    def random_hint(self) -> str:
+        """Return a random hint for this entry."""
+        return random.choice(self.hints)
+
+
+def _get_difficulty_for_length(word_length: int) -> str:
+    """Map word length to the legacy difficulty buckets."""
+    if word_length <= 4:
+        return "easy"
+    if word_length <= 7:
+        return "medium"
+    return "hard"
+
+
+def _validate_entry(raw_entry: dict) -> WordEntry:
     """
-    Get a filtered word list.
+    Validate and normalize a word entry from TOML.
 
     Args:
-        difficulty: Optional difficulty filter ('easy', 'medium', 'hard').
-        category: Optional category filter ('animals', 'nature', 'food', 'vehicles', 'space', 'body').
+        raw_entry: Raw word entry loaded from the data file.
 
     Returns:
-        List of words matching the filters.
+        A validated WordEntry instance.
+
+    Raises:
+        ValueError: If the entry is missing required fields.
+    """
+    word = str(raw_entry.get("word", "")).strip().upper()
+    category = str(raw_entry.get("category", "")).strip().lower()
+    raw_hints = raw_entry.get("hints", [])
+    hints = tuple(str(hint).strip() for hint in raw_hints if str(hint).strip())
+
+    if not word:
+        raise ValueError("Each word entry must define a word")
+    if not category:
+        raise ValueError("Each word entry must define a category")
+    if not hints:
+        raise ValueError("Each word entry must include at least one hint")
+
+    return WordEntry(word=word, category=category, hints=hints)
+
+
+@lru_cache(maxsize=1)
+def _load_word_entries() -> tuple[WordEntry, ...]:
+    """Load and cache all word entries from disk."""
+    with WORDS_FILE.open("rb") as file_handle:
+        data = tomllib.load(file_handle)
+
+    return tuple(_validate_entry(raw_entry) for raw_entry in data.get("words", []))
+
+
+CATEGORIES = sorted({entry.category for entry in _load_word_entries()})
+
+
+def get_word_entries(
+    difficulty: str = None,
+    category: str = None,
+    word_length: int = None,
+) -> List[WordEntry]:
+    """
+    Get filtered word entries.
+
+    Args:
+        difficulty: Optional legacy difficulty filter ('easy', 'medium', 'hard').
+        category: Optional category filter.
+        word_length: Optional exact word length filter.
+
+    Returns:
+        List of word entries matching the filters.
 
     Raises:
         ValueError: If invalid difficulty or category is provided.
@@ -172,37 +107,97 @@ def get_word_list(difficulty: str = None, category: str = None) -> List[str]:
         )
     if category and category not in CATEGORIES:
         raise ValueError(f"Invalid category: {category}. Must be one of {CATEGORIES}")
+    if word_length is not None and word_length < 1:
+        raise ValueError("word_length must be a positive integer")
 
-    words = []
+    entries = []
 
-    if category:
-        if difficulty:
-            words = WORDS_BY_CATEGORY[category][difficulty]
-        else:
-            for diff in DIFFICULTIES:
-                words.extend(WORDS_BY_CATEGORY[category][diff])
-    else:
-        if difficulty:
-            for cat in CATEGORIES:
-                words.extend(WORDS_BY_CATEGORY[cat][difficulty])
-        else:
-            for cat in CATEGORIES:
-                for diff in DIFFICULTIES:
-                    words.extend(WORDS_BY_CATEGORY[cat][diff])
+    for entry in _load_word_entries():
+        if category and entry.category != category:
+            continue
+        if word_length is not None and entry.length != word_length:
+            continue
+        if difficulty and _get_difficulty_for_length(entry.length) != difficulty:
+            continue
+        entries.append(entry)
 
-    return words
+    return entries
 
 
-def get_random_word(difficulty: str = None, category: str = None) -> str:
+def get_word_list(
+    difficulty: str = None,
+    category: str = None,
+    word_length: int = None,
+) -> List[str]:
     """
-    Get a random word.
+    Get a filtered list of word strings.
+
+    Args:
+        difficulty: Optional legacy difficulty filter.
+        category: Optional category filter.
+        word_length: Optional exact word length filter.
+
+    Returns:
+        List of words matching the filters.
+    """
+    return [
+        entry.word
+        for entry in get_word_entries(
+            difficulty=difficulty,
+            category=category,
+            word_length=word_length,
+        )
+    ]
+
+
+def get_random_entry(
+    difficulty: str = None,
+    category: str = None,
+    word_length: int = None,
+) -> WordEntry:
+    """
+    Get a random word entry.
 
     Args:
         difficulty: Optional difficulty filter.
         category: Optional category filter.
+        word_length: Optional exact word length filter.
+
+    Returns:
+        A random word entry matching the filters.
+
+    Raises:
+        ValueError: If no words match the provided filters.
+    """
+    entries = get_word_entries(
+        difficulty=difficulty,
+        category=category,
+        word_length=word_length,
+    )
+    if not entries:
+        raise ValueError("No words match the provided filters")
+
+    return random.choice(entries)
+
+
+def get_random_word(
+    difficulty: str = None,
+    category: str = None,
+    word_length: int = None,
+) -> str:
+    """
+    Get a random word string.
+
+    Args:
+        difficulty: Optional difficulty filter.
+        category: Optional category filter.
+        word_length: Optional exact word length filter.
 
     Returns:
         A random word matching the filters.
     """
-    words = get_word_list(difficulty=difficulty, category=category)
-    return random.choice(words)
+    return get_random_entry(
+        difficulty=difficulty,
+        category=category,
+        word_length=word_length,
+    ).word

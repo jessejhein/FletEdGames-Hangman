@@ -1,0 +1,239 @@
+[[words]]
+word = "CAT"
+category = "animals"
+hints = ["Common house pet", "Often chases mice"]
+
+[[words]]
+word = "DOG"
+category = "animals"
+hints = ["A pet that may bark", "Known as a loyal companion"]
+
+[[words]]
+word = "FROG"
+category = "animals"
+hints = ["It can leap and croak", "Often found near ponds"]
+
+[[words]]
+word = "HORSE"
+category = "animals"
+hints = ["People ride this animal", "It lives in a stable"]
+
+[[words]]
+word = "TIGER"
+category = "animals"
+hints = ["A striped big cat", "A powerful jungle hunter"]
+
+[[words]]
+word = "PENGUIN"
+category = "animals"
+hints = ["A bird that cannot fly", "It waddles on ice"]
+
+[[words]]
+word = "ELEPHANT"
+category = "animals"
+hints = ["It has a trunk", "One of the largest land animals"]
+
+[[words]]
+word = "OCTOPUS"
+category = "animals"
+hints = ["It has eight arms", "This sea creature squirts ink"]
+
+[[words]]
+word = "TREE"
+category = "nature"
+hints = ["It has bark and leaves", "Birds may build nests here"]
+
+[[words]]
+word = "RAIN"
+category = "nature"
+hints = ["Water falls from clouds", "You might need an umbrella"]
+
+[[words]]
+word = "RIVER"
+category = "nature"
+hints = ["Water flows through it", "It runs toward a lake or sea"]
+
+[[words]]
+word = "FOREST"
+category = "nature"
+hints = ["A place with many trees", "You might hear birds and insects here"]
+
+[[words]]
+word = "DESERT"
+category = "nature"
+hints = ["A very dry place", "Camels are often linked with it"]
+
+[[words]]
+word = "VOLCANO"
+category = "nature"
+hints = ["It can erupt with lava", "A mountain with a fiery temper"]
+
+[[words]]
+word = "GLACIER"
+category = "nature"
+hints = ["A slow-moving mass of ice", "Found in very cold places"]
+
+[[words]]
+word = "WATERFALL"
+category = "nature"
+hints = ["Water drops over a cliff", "A dramatic rushing cascade"]
+
+[[words]]
+word = "CAKE"
+category = "food"
+hints = ["A sweet baked dessert", "Often served at birthdays"]
+
+[[words]]
+word = "SOUP"
+category = "food"
+hints = ["You eat it with a spoon", "It is usually warm and liquid"]
+
+[[words]]
+word = "APPLE"
+category = "food"
+hints = ["A crunchy fruit", "It can be red, green, or yellow"]
+
+[[words]]
+word = "COOKIE"
+category = "food"
+hints = ["A small sweet treat", "Chocolate chips may be inside"]
+
+[[words]]
+word = "SANDWICH"
+category = "food"
+hints = ["Food between slices of bread", "Often packed for lunch"]
+
+[[words]]
+word = "PINEAPPLE"
+category = "food"
+hints = ["A spiky tropical fruit", "It has a rough outside and sweet inside"]
+
+[[words]]
+word = "CHOCOLATE"
+category = "food"
+hints = ["A popular sweet made from cocoa", "Many candies are flavored with it"]
+
+[[words]]
+word = "SPAGHETTI"
+category = "food"
+hints = ["Long thin pasta", "Often served with sauce"]
+
+[[words]]
+word = "CAR"
+category = "vehicles"
+hints = ["A common road vehicle", "Many families use one for travel"]
+
+[[words]]
+word = "BOAT"
+category = "vehicles"
+hints = ["It travels on water", "You might row or sail it"]
+
+[[words]]
+word = "TRAIN"
+category = "vehicles"
+hints = ["It runs on tracks", "It may pull many cars behind it"]
+
+[[words]]
+word = "ROCKET"
+category = "vehicles"
+hints = ["It launches into space", "It blasts off with strong engines"]
+
+[[words]]
+word = "SCOOTER"
+category = "vehicles"
+hints = ["A small ride with handlebars", "You can push it with one foot"]
+
+[[words]]
+word = "AIRPLANE"
+category = "vehicles"
+hints = ["A vehicle with wings", "It carries passengers through the sky"]
+
+[[words]]
+word = "SUBMARINE"
+category = "vehicles"
+hints = ["It travels underwater", "A deep-sea vessel"]
+
+[[words]]
+word = "MOTORCYCLE"
+category = "vehicles"
+hints = ["A two-wheeled motor vehicle", "Riders usually wear helmets"]
+
+[[words]]
+word = "MOON"
+category = "space"
+hints = ["Earth's natural satellite", "It changes shape through the month"]
+
+[[words]]
+word = "MARS"
+category = "space"
+hints = ["The red planet", "A world beyond Earth"]
+
+[[words]]
+word = "COMET"
+category = "space"
+hints = ["It has a bright tail", "This icy object travels through space"]
+
+[[words]]
+word = "GALAXY"
+category = "space"
+hints = ["A huge system of stars", "The Milky Way is one"]
+
+[[words]]
+word = "NEBULA"
+category = "space"
+hints = ["A colorful cloud in space", "Stars can form inside it"]
+
+[[words]]
+word = "PLANET"
+category = "space"
+hints = ["A world orbiting a star", "Earth is one of these"]
+
+[[words]]
+word = "SATELLITE"
+category = "space"
+hints = ["An object in orbit", "Some send signals back to Earth"]
+
+[[words]]
+word = "ASTRONAUT"
+category = "space"
+hints = ["A person trained for space travel", "This explorer may float in zero gravity"]
+
+[[words]]
+word = "HAND"
+category = "body"
+hints = ["It has fingers", "You use it to wave or clap"]
+
+[[words]]
+word = "KNEE"
+category = "body"
+hints = ["It bends when you walk", "A joint in the leg"]
+
+[[words]]
+word = "TOOTH"
+category = "body"
+hints = ["You use it to chew", "The tooth fairy cares about it"]
+
+[[words]]
+word = "FINGER"
+category = "body"
+hints = ["Part of the hand", "You may point with it"]
+
+[[words]]
+word = "MUSCLE"
+category = "body"
+hints = ["It helps the body move", "Exercise can make it stronger"]
+
+[[words]]
+word = "SHOULDER"
+category = "body"
+hints = ["It connects the arm to the body", "You might shrug it"]
+
+[[words]]
+word = "HEARTBEAT"
+category = "body"
+hints = ["A steady sign of life", "You can hear it with a stethoscope"]
+
+[[words]]
+word = "SKELETON"
+category = "body"
+hints = ["The framework of bones in a body", "It supports and shapes you"]

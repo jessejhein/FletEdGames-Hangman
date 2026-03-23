@@ -26,6 +26,7 @@ class Game:
         on_state_change: Optional[Callable[[GameState], None]] = None,
         on_win: Optional[Callable[[], None]] = None,
         on_lose: Optional[Callable[[], None]] = None,
+        on_give_up: Optional[Callable[[], None]] = None,
         difficulty: str = None,
         category: str = None,
     ):
@@ -36,6 +37,7 @@ class Game:
             on_state_change: Callback when game state changes.
             on_win: Callback when player wins.
             on_lose: Callback when player loses.
+            on_give_up: Callback when player gives up.
             difficulty: Optional difficulty filter for words.
             category: Optional category filter for words.
         """
@@ -43,6 +45,7 @@ class Game:
         self.on_state_change = on_state_change
         self.on_win = on_win
         self.on_lose = on_lose
+        self.on_give_up = on_give_up
         self.difficulty = difficulty
         self.category = category
 
@@ -100,6 +103,23 @@ class Game:
         self._new_game()
         if self.on_state_change:
             self.on_state_change(self._state)
+
+    def give_up(self) -> None:
+        """End the current game as a surrendered loss."""
+        if self._state.is_game_over:
+            self.logger.warning("Give up attempted after game over")
+            return
+
+        self._state.give_up()
+        self.logger.info("Player gave up. Word was: %s", self._state.secret_word)
+
+        if self.on_state_change:
+            self.on_state_change(self._state)
+
+        if self.on_give_up:
+            self.on_give_up()
+        elif self.on_lose:
+            self.on_lose()
 
     def is_letter_guessed(self, letter: str) -> bool:
         """

@@ -139,3 +139,27 @@ def create_new_game_button(on_click: callable) -> ft.Button:
             side=ft.BorderSide(color=ft.Colors.BLACK, width=3),
         ),
     )
+
+
+def create_give_up_button(on_click: callable) -> ft.Button:
+    """
+    Create a 'Give Up' button.
+
+    Args:
+        on_click: Callback for button click.
+
+    Returns:
+        A Button for surrendering the current game.
+    """
+    return ft.Button(
+        "Give Up",
+        on_click=on_click,
+        width=150,
+        height=50,
+        bgcolor=ft.Colors.WHITE,
+        color=ft.Colors.BLACK,
+        style=ft.ButtonStyle(
+            shape=ft.RoundedRectangleBorder(radius=8),
+            side=ft.BorderSide(color=ft.Colors.BLACK, width=3),
+        ),
+    )

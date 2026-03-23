@@ -21,6 +21,7 @@ class GameState:
     guessed_letters: Set[str] = field(default_factory=set)
     wrong_guesses: int = 0
     max_wrong: int = 7
+    gave_up: bool = False
 
     @property
     def display_word(self) -> str:
@@ -30,6 +31,9 @@ class GameState:
         Returns:
             String with guessed letters revealed and others as underscores.
         """
+        if self.is_lost:
+            return " ".join(self.secret_word)
+
         return " ".join(
             c if c in self.guessed_letters else "_" for c in self.secret_word
         )
@@ -93,3 +97,9 @@ class GameState:
         self.secret_word = new_word.upper()
         self.guessed_letters.clear()
         self.wrong_guesses = 0
+        self.gave_up = False
+
+    def give_up(self) -> None:
+        """End the game immediately and reveal the word."""
+        self.gave_up = True
+        self.wrong_guesses = self.max_wrong

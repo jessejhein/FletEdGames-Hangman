@@ -22,6 +22,7 @@ from game import Game, GameState
 from ui import (
     EINK_THEME,
     create_gallows_image,
+    create_give_up_button,
     create_letter_keyboard,
     create_message_display,
     create_new_game_button,
@@ -89,6 +90,7 @@ class HangmanApp:
         self.txt_message = create_message_display()
         self.keyboard = create_letter_keyboard(on_letter_click=self._handle_guess)
         self.btn_new_game = create_new_game_button(on_click=self._handle_new_game)
+        self.btn_give_up = create_give_up_button(on_click=self._handle_give_up)
         self.btn_new_game.visible = False
 
     def _create_game(self) -> None:
@@ -97,6 +99,7 @@ class HangmanApp:
             on_state_change=self._update_display,
             on_win=self._handle_win,
             on_lose=self._handle_lose,
+            on_give_up=self._handle_give_up_complete,
         )
         self._update_display(self.game.state)
 
@@ -120,12 +123,16 @@ class HangmanApp:
                         ),
                         self.txt_message,
                         ft.Container(
-                            self.btn_new_game,
-                            margin=ft.Margin.only(top=16),
-                        ),
-                        ft.Container(
                             self.keyboard,
                             margin=ft.Margin.only(top=32),
+                        ),
+                        ft.Container(
+                            ft.Column(
+                                [self.btn_new_game, self.btn_give_up],
+                                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                                spacing=12,
+                            ),
+                            margin=ft.Margin.only(top=24),
                         ),
                     ],
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -153,18 +160,68 @@ class HangmanApp:
         """Handle game win condition."""
         self.txt_message.value = "You won!"
         self.txt_message.update()
+        self._set_keyboard_enabled(is_enabled=False)
         self._show_new_game_button()
 
     def _handle_lose(self) -> None:
         """Handle game lose condition."""
         self.txt_message.value = f"Game over – {self.game.state.secret_word}"
         self.txt_message.update()
+        self._set_keyboard_enabled(is_enabled=False)
+        self._show_new_game_button()
+
+    def _handle_give_up(self, event: ft.ControlEvent) -> None:
+        """
+        Confirm whether the player wants to give up.
+
+        Args:
+            event: The click event.
+        """
+        dialog = ft.AlertDialog(
+            modal=True,
+            title=ft.Text("Give up?"),
+            content=ft.Text("This will reveal the whole word and end the game."),
+            actions=[
+                ft.TextButton("Cancel", on_click=self._close_dialog),
+                ft.TextButton("Give Up", on_click=self._confirm_give_up),
+            ],
+            actions_alignment=ft.MainAxisAlignment.END,
+        )
+        self.page.show_dialog(dialog)
+
+    def _confirm_give_up(self, event: ft.ControlEvent) -> None:
+        """
+        Confirm the surrender action and end the game.
+
+        Args:
+            event: The click event.
+        """
+        self._close_dialog(event)
+        self.game.give_up()
+
+    def _close_dialog(self, event: ft.ControlEvent) -> None:
+        """
+        Close the active dialog.
+
+        Args:
+            event: The click event.
+        """
+        event.page.pop_dialog()
+        event.page.update()
+
+    def _handle_give_up_complete(self) -> None:
+        """Handle the game ending because the player gave up."""
+        self.txt_message.value = f"You gave up – {self.game.state.secret_word}"
+        self.txt_message.update()
+        self._set_keyboard_enabled(is_enabled=False)
         self._show_new_game_button()
 
     def _show_new_game_button(self) -> None:
         """Show the new game button after game ends."""
         self.btn_new_game.visible = True
+        self.btn_give_up.visible = False
         self.btn_new_game.update()
+        self.btn_give_up.update()
 
     def _handle_new_game(self, event: ft.ControlEvent) -> None:
         """
@@ -178,8 +235,10 @@ class HangmanApp:
         self.game.new_game()
         self.txt_message.value = ""
         self.btn_new_game.visible = False
+        self.btn_give_up.visible = True
 
         self._rebuild_keyboard()
+        self._set_keyboard_enabled(is_enabled=True)
 
         self.page.update()
 
@@ -204,11 +263,22 @@ class HangmanApp:
         )
 
         keyboard_container = self.keyboard.parent
+        self.keyboard = new_keyboard
         if keyboard_container:
             keyboard_container.content = new_keyboard
             keyboard_container.update()
-        else:
-            self.keyboard = new_keyboard
+
+    def _set_keyboard_enabled(self, is_enabled: bool) -> None:
+        """
+        Enable or disable all keyboard buttons.
+
+        Args:
+            is_enabled: Whether the keyboard buttons should be enabled.
+        """
+        for control in self.keyboard.controls:
+            control.disabled = not is_enabled
+
+        self.keyboard.update()
 
 
 def main(page: ft.Page) -> None:
