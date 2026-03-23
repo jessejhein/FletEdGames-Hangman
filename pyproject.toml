@@ -15,3 +15,6 @@ dev = [
     "flake8>=7.3.0",
     "flet-cli>=0.82.2",
 ]
+
+[tool.flet]
+product = "Hangman"
