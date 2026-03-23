@@ -323,7 +323,8 @@ class HangmanApp:
         for control in self.keyboard.controls:
             control.disabled = not is_enabled
 
-        self.keyboard.update()
+        if self.keyboard.parent is not None:
+            self.keyboard.update()
 
     def _show_new_game_dialog(self) -> None:
         """Open the new game setup dialog."""
