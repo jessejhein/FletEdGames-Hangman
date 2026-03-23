@@ -5,11 +5,11 @@ Hangman - E-Ink Edition
 A clean, e-ink optimized Hangman game for kids built with Flet.
 
 Usage:
-    uv run flet run main.py           # Desktop app (recommended)
-    uv run flet run --web main.py     # Web browser
-    uv run flet run --android main.py # Android device (via Flet app)
-    uv run flet run --ios main.py     # iOS device (via Flet app)
-    uv run python main.py             # Direct execution (desktop app)
+    uv run flet run hangman.py           # Desktop app (recommended)
+    uv run flet run --web hangman.py     # Web browser
+    uv run flet run --android hangman.py # Android device (via Flet app)
+    uv run flet run --ios hangman.py     # iOS device (via Flet app)
+    uv run python hangman.py             # Direct execution (desktop app)
 """
 
 import logging

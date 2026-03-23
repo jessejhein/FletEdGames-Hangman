@@ -42,7 +42,7 @@ A clean, simple, e-ink optimized Progressive Web App built with Python and Flet 
 kids-hangman-eink-flet/
 ├── .venv/
 ├── pyproject.toml
-├── main.py               # Entry point – minimal
+├── hangman.py            # Entry point – minimal
 ├── game/
 │   ├── __init__.py
 │   ├── core.py           # Pure game logic (no UI)
