@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""
+Hangman - E-Ink Edition
+
+A clean, e-ink optimized Hangman game for kids built with Flet.
+
+Usage:
+    uv run main.py
+
+The game runs in a web browser by default.
+"""
+
+import logging
+import sys
+from pathlib import Path
+
+import flet as ft
+
+from game import Game, GameState
+from ui import (
+    EINK_THEME,
+    create_gallows_image,
+    create_letter_keyboard,
+    create_message_display,
+    create_new_game_button,
+    create_word_display,
+)
+
+LOGGER = logging.getLogger(Path(__file__).stem)
+
+
+def setup_logging(debug: bool = False) -> None:
+    """
+    Configure logging based on debug flag.
+
+    Args:
+        debug: If True, enable DEBUG level with detailed format.
+    """
+    loglevel = logging.DEBUG if debug else logging.INFO
+
+    if debug:
+        formatstr = (
+            "%(asctime)s %(levelname)s [%(filename)s:%(lineno)d] "
+            "%(name)s::%(funcName)s() -- %(message)s"
+        )
+    else:
+        formatstr = "%(levelname)s: %(message)s"
+
+    logging.basicConfig(level=loglevel, format=formatstr, stream=sys.stderr)
+
+
+class HangmanApp:
+    """
+    Main application class for Hangman.
+
+    Manages the Flet page and game state interactions.
+    """
+
+    def __init__(self, page: ft.Page):
+        """
+        Initialize the application.
+
+        Args:
+            page: The Flet page to render on.
+        """
+        self.logger = LOGGER.getChild("HangmanApp")
+        self.page = page
+
+        self._setup_page()
+        self._create_controls()
+        self._create_game()
+        self._build_layout()
+
+    def _setup_page(self) -> None:
+        """Configure page settings for e-ink display."""
+        self.page.title = "Hangman – E-Ink Edition"
+        self.page.theme = EINK_THEME
+        self.page.bgcolor = ft.Colors.WHITE
+        self.page.padding = 16
+        self.page.scroll = ft.ScrollMode.ADAPTIVE
+        self.page.assets_dir = "assets"
+
+    def _create_controls(self) -> None:
+        """Create all UI controls."""
+        self.img_gallows = create_gallows_image(0)
+        self.txt_word = create_word_display("Loading...")
+        self.txt_message = create_message_display()
+        self.keyboard = create_letter_keyboard(on_letter_click=self._handle_guess)
+        self.btn_new_game = create_new_game_button(on_click=self._handle_new_game)
+        self.btn_new_game.visible = False
+
+    def _create_game(self) -> None:
+        """Initialize the game logic."""
+        self.game = Game(
+            on_state_change=self._update_display,
+            on_win=self._handle_win,
+            on_lose=self._handle_lose,
+        )
+        self._update_display(self.game.state)
+
+    def _build_layout(self) -> None:
+        """Build the page layout."""
+        self.page.add(
+            ft.SafeArea(
+                ft.Column(
+                    [
+                        ft.Text(
+                            "Hangman",
+                            size=44,
+                            weight=ft.FontWeight.BOLD,
+                            color=ft.Colors.BLACK,
+                            text_align=ft.TextAlign.CENTER,
+                        ),
+                        self.img_gallows,
+                        ft.Container(
+                            self.txt_word,
+                            margin=ft.margin.symmetric(vertical=24),
+                        ),
+                        self.txt_message,
+                        ft.Container(
+                            self.btn_new_game,
+                            margin=ft.margin.only(top=16),
+                        ),
+                        ft.Container(
+                            self.keyboard,
+                            margin=ft.margin.only(top=32),
+                        ),
+                    ],
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    spacing=16,
+                )
+            )
+        )
+
+    def _handle_guess(self, letter: str, event: ft.ControlEvent) -> None:
+        """
+        Handle a letter guess from the keyboard.
+
+        Args:
+            letter: The guessed letter.
+            event: The click event from the button.
+        """
+        self.logger.debug("Player guessed: %s", letter)
+
+        self.game.guess(letter)
+
+        event.control.disabled = True
+        event.control.update()
+
+    def _handle_win(self) -> None:
+        """Handle game win condition."""
+        self.txt_message.value = "You won!"
+        self.txt_message.update()
+        self._show_new_game_button()
+
+    def _handle_lose(self) -> None:
+        """Handle game lose condition."""
+        self.txt_message.value = f"Game over – {self.game.state.secret_word}"
+        self.txt_message.update()
+        self._show_new_game_button()
+
+    def _show_new_game_button(self) -> None:
+        """Show the new game button after game ends."""
+        self.btn_new_game.visible = True
+        self.btn_new_game.update()
+
+    def _handle_new_game(self, event: ft.ControlEvent) -> None:
+        """
+        Handle new game button click.
+
+        Args:
+            event: The click event.
+        """
+        self.logger.info("Starting new game")
+
+        self.game.new_game()
+        self.txt_message.value = ""
+        self.btn_new_game.visible = False
+
+        self._rebuild_keyboard()
+
+        self.page.update()
+
+    def _update_display(self, state: GameState) -> None:
+        """
+        Update the display based on current game state.
+
+        Args:
+            state: The current game state.
+        """
+        self.txt_word.value = state.display_word
+        self.img_gallows.src = f"/gallows/stage_{state.wrong_guesses}.png"
+
+        self.txt_word.update()
+        self.img_gallows.update()
+
+    def _rebuild_keyboard(self) -> None:
+        """Rebuild the keyboard with all buttons enabled."""
+        new_keyboard = create_letter_keyboard(
+            on_letter_click=self._handle_guess,
+            disabled_letters=set(),
+        )
+
+        keyboard_container = self.keyboard.parent
+        if keyboard_container:
+            keyboard_container.content = new_keyboard
+            keyboard_container.update()
+        else:
+            self.keyboard = new_keyboard
+
+
+def main(page: ft.Page) -> None:
+    """
+    Entry point for the Flet application.
+
+    Args:
+        page: The Flet page provided by the framework.
+    """
+    setup_logging(debug=False)
+    HangmanApp(page)
+
+
+if __name__ == "__main__":
+    ft.run(target=main, assets_dir="assets")
