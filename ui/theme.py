@@ -25,7 +25,6 @@ FONT_SIZES = {
 WORD_STYLE = {
     "size": FONT_SIZES["word"],
     "weight": ft.FontWeight.BOLD,
-    "letter_spacing": 4,
     "color": COLORS["text"],
 }
 

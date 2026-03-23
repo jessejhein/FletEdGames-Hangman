@@ -73,7 +73,6 @@ def create_word_display(word_str: str) -> ft.Text:
         value=word_str,
         size=WORD_STYLE["size"],
         weight=WORD_STYLE["weight"],
-        letter_spacing=WORD_STYLE["letter_spacing"],
         color=WORD_STYLE["color"],
         text_align=ft.TextAlign.CENTER,
     )
