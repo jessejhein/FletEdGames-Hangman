@@ -13,4 +13,5 @@ dependencies = [
 dev = [
     "autopep8>=2.3.2",
     "flake8>=7.3.0",
+    "flet-cli>=0.82.2",
 ]
