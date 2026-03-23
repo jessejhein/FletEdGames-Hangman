@@ -95,7 +95,7 @@ def create_gallows_image(stage: int, width: int = 220, height: int = 360) -> ft.
         src=f"/gallows/stage_{stage}.png",
         width=width,
         height=height,
-        fit=ft.ImageFit.CONTAIN,
+        fit=ft.BoxFit.CONTAIN,
     )
 
 
