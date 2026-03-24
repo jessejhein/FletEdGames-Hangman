@@ -4,11 +4,20 @@ UI components for Hangman.
 Provides reusable Flet controls for the game interface.
 """
 
+import random
 from pathlib import Path
 
 import flet as ft
 
-from .theme import BUTTON_SIZE, CATEGORY_STYLE, HINT_STYLE, WORD_STYLE, EINK_BUTTON_STYLE
+from .theme import (
+    BUTTON_SIZE,
+    CATEGORY_STYLE,
+    CONFETTI_CHARACTERS,
+    CONFETTI_COLORS,
+    EINK_BUTTON_STYLE,
+    HINT_STYLE,
+    WORD_STYLE,
+)
 
 LOGGER = Path(__file__).stem
 
@@ -120,6 +129,36 @@ def create_message_display(text: str = "") -> ft.Text:
         color=ft.Colors.BLACK,
         text_align=ft.TextAlign.CENTER,
     )
+
+
+def create_confetti_controls(width: int, height: int, count: int = 36) -> list[ft.Control]:
+    """
+    Create ASCII confetti controls for the win celebration.
+
+    Args:
+        width: Available drawing width in pixels.
+        height: Available drawing height in pixels.
+        count: Number of particles to render.
+
+    Returns:
+        A list of positioned Text controls for a confetti frame.
+    """
+    controls: list[ft.Control] = []
+    safe_width = max(width - 24, 24)
+    safe_height = max(height - 24, 24)
+
+    for _ in range(count):
+        controls.append(
+            ft.Text(
+                value=random.choice(CONFETTI_CHARACTERS),
+                size=random.randint(14, 28),
+                color=random.choice(CONFETTI_COLORS),
+                left=random.randint(0, safe_width),
+                top=random.randint(0, safe_height),
+            )
+        )
+
+    return controls
 
 
 def create_category_display(text: str = "") -> ft.Text:

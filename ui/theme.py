@@ -9,11 +9,20 @@ import flet as ft
 
 COLORS = {
     "background": ft.Colors.WHITE,
+    "loss_background": ft.Colors.GREY_200,
     "text": ft.Colors.BLACK,
     "button_bg": ft.Colors.WHITE,
     "button_text": ft.Colors.BLACK,
     "border": ft.Colors.BLACK,
 }
+
+CONFETTI_CHARACTERS = ("*", "+", ".", "o")
+CONFETTI_COLORS = (
+    ft.Colors.GREY_300,
+    ft.Colors.GREY_500,
+    ft.Colors.GREY_700,
+    ft.Colors.BLACK,
+)
 
 FONT_SIZES = {
     "title": 44,

@@ -14,6 +14,7 @@ Usage:
 
 import logging
 import sys
+import asyncio
 from pathlib import Path
 from typing import Optional
 
@@ -21,8 +22,10 @@ import flet as ft
 
 from game import DIFFICULTIES, Game, GameState
 from ui import (
+    COLORS,
     EINK_THEME,
     create_category_display,
+    create_confetti_controls,
     create_gallows_image,
     create_give_up_button,
     create_hint_display,
@@ -75,6 +78,7 @@ class HangmanApp:
         self._pending_difficulty = "normal"
         self._pending_show_hint = True
         self.grey_out_tried_letters = True
+        self._celebration_run_id = 0
 
         self._setup_page()
         self._create_controls()
@@ -100,6 +104,49 @@ class HangmanApp:
         self.keyboard = create_letter_keyboard(on_letter_click=self._handle_guess)
         self.btn_new_game = create_new_game_button(on_click=self._handle_new_game)
         self.btn_give_up = create_give_up_button(on_click=self._handle_give_up)
+        self.confetti_layer = ft.Stack(controls=[], width=420, height=640)
+        self.main_column = ft.Column(
+            [
+                ft.Text(
+                    "Hangman",
+                    size=44,
+                    weight=ft.FontWeight.BOLD,
+                    color=ft.Colors.BLACK,
+                    text_align=ft.TextAlign.CENTER,
+                ),
+                self.img_gallows,
+                self.txt_category,
+                self.txt_hint,
+                ft.Container(
+                    self.txt_word,
+                    margin=ft.Margin.symmetric(vertical=24),
+                ),
+                ft.Container(
+                    self.keyboard,
+                    margin=ft.Margin.only(top=8),
+                ),
+                ft.Container(
+                    self.txt_message,
+                    margin=ft.Margin.only(top=20),
+                ),
+                ft.Container(
+                    ft.Column(
+                        [self.btn_new_game, self.btn_give_up],
+                        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                        spacing=12,
+                    ),
+                    margin=ft.Margin.only(top=24),
+                ),
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=16,
+        )
+        self.content_container = ft.Container(
+            content=self.main_column,
+            bgcolor=COLORS["background"],
+            padding=16,
+            border_radius=12,
+        )
         self.btn_give_up.visible = False
         self.rg_difficulty = ft.RadioGroup(
             value=self._pending_difficulty,
@@ -142,41 +189,12 @@ class HangmanApp:
         """Build the page layout."""
         self.page.add(
             ft.SafeArea(
-                ft.Column(
+                ft.Stack(
                     [
-                        ft.Text(
-                            "Hangman",
-                            size=44,
-                            weight=ft.FontWeight.BOLD,
-                            color=ft.Colors.BLACK,
-                            text_align=ft.TextAlign.CENTER,
-                        ),
-                        self.img_gallows,
-                        self.txt_category,
-                        self.txt_hint,
-                        ft.Container(
-                            self.txt_word,
-                            margin=ft.Margin.symmetric(vertical=24),
-                        ),
-                        ft.Container(
-                            self.keyboard,
-                            margin=ft.Margin.only(top=8),
-                        ),
-                        ft.Container(
-                            self.txt_message,
-                            margin=ft.Margin.only(top=20),
-                        ),
-                        ft.Container(
-                            ft.Column(
-                                [self.btn_new_game, self.btn_give_up],
-                                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                                spacing=12,
-                            ),
-                            margin=ft.Margin.only(top=24),
-                        ),
+                        self.content_container,
+                        self.confetti_layer,
                     ],
-                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                    spacing=16,
+                    width=420,
                 )
             )
         )
@@ -199,20 +217,21 @@ class HangmanApp:
 
     def _handle_win(self) -> None:
         """Handle game win condition."""
-        self.txt_message.value = "You won!"
-        self.txt_message.update()
         self._set_keyboard_enabled(is_enabled=False)
         self._show_new_game_button()
+        self.page.run_task(self._play_win_celebration)
 
     def _handle_lose(self) -> None:
         """Handle game lose condition."""
         if self.game is None:
             return
 
+        self._clear_confetti()
+        self.content_container.bgcolor = COLORS["loss_background"]
         self.txt_message.value = f"Game over – {self.game.state.secret_word}"
-        self.txt_message.update()
         self._set_keyboard_enabled(is_enabled=False)
         self._show_new_game_button()
+        self.page.update()
 
     def _handle_give_up(self, event: ft.ControlEvent) -> None:
         """
@@ -262,10 +281,12 @@ class HangmanApp:
         if self.game is None:
             return
 
+        self._clear_confetti()
+        self.content_container.bgcolor = COLORS["loss_background"]
         self.txt_message.value = f"You gave up – {self.game.state.secret_word}"
-        self.txt_message.update()
         self._set_keyboard_enabled(is_enabled=False)
         self._show_new_game_button()
+        self.page.update()
 
     def _show_new_game_button(self) -> None:
         """Show the new game button after game ends."""
@@ -273,6 +294,34 @@ class HangmanApp:
         self.btn_give_up.visible = False
         self.btn_new_game.update()
         self.btn_give_up.update()
+
+    def _clear_confetti(self) -> None:
+        """Remove confetti from the overlay layer."""
+        self._celebration_run_id += 1
+        self.confetti_layer.controls = []
+        if self.confetti_layer.page is not None:
+            self.confetti_layer.update()
+
+    async def _play_win_celebration(self) -> None:
+        """Render a brief ASCII confetti animation before showing the win message."""
+        run_id = self._celebration_run_id + 1
+        self._celebration_run_id = run_id
+        self.content_container.bgcolor = COLORS["background"]
+        self.txt_message.value = ""
+        self.page.update()
+
+        for _ in range(8):
+            if run_id != self._celebration_run_id:
+                return
+            self.confetti_layer.controls = create_confetti_controls(width=420, height=640)
+            self.page.update()
+            await asyncio.sleep(0.25)
+
+        if run_id != self._celebration_run_id:
+            return
+        self.confetti_layer.controls = []
+        self.txt_message.value = "You won!"
+        self.page.update()
 
     def _handle_new_game(self, event: ft.ControlEvent) -> None:
         """
@@ -403,6 +452,8 @@ class HangmanApp:
             difficulty: Difficulty bucket to use.
             show_hint: Whether to display a random hint.
         """
+        self._clear_confetti()
+        self.content_container.bgcolor = COLORS["background"]
         self.txt_message.value = ""
         self.btn_new_game.visible = False
         self.btn_give_up.visible = True
@@ -429,4 +480,7 @@ def main(page: ft.Page) -> None:
 
 
 if __name__ == "__main__":
-    ft.run(main, assets_dir="assets", view=ft.AppView.FLET_APP)
+    if "--web" in sys.argv:
+        ft.run(main, assets_dir="assets", view=ft.AppView.WEB_BROWSER, host="0.0.0.0", port=8551)
+    else:
+        ft.run(main, assets_dir="assets", view=ft.AppView.FLET_APP)
